@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <Version>0.6.2</Version>
+    <CueRoot Condition="'$(CueRoot)'=='' and Exists('$(MSBuildProjectDirectory)/artifacts/deps/CUE4Parse/CUE4Parse/CUE4Parse.csproj')">$(MSBuildProjectDirectory)/artifacts/deps/CUE4Parse</CueRoot>
+    <CueRoot Condition="'$(CueRoot)'==''">$(MSBuildProjectDirectory)/../Psychokinesis/.local/cue</CueRoot>
+    <DefaultItemExcludes>$(DefaultItemExcludes);release/**;artifacts/**;Native/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Native/KismetStudio.Native.csproj" />
+    <None Include="$(NuGetPackageRoot)b2r2.frontend.api/0.10.1/LICENSE.md" Link="B2R2.LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Fonts/*.ttf" />
+    <None Update="Fonts/LICENSE.txt;Fonts/MiSans-License.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Nodify" Version="7.3.0" />
+    <ProjectReference Include="$(CueRoot)/CUE4Parse/CUE4Parse.csproj" AdditionalProperties="CUE4PARSE_SKIP_NATIVE=true" />
+    <None Include="$(CueRoot)/LICENSE" Link="CUE4Parse.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(CueRoot)/NOTICE" Link="CUE4Parse.NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Nodify.LICENSE.txt;README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="docs/guide.md;docs/screenshots/*.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="artifacts/EventGraph.k2graph" Condition="'$(IncludeSamples)'!='false' and Exists('artifacts/EventGraph.k2graph')" Link="EventGraph.k2graph" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="artifacts/LoadAllStaticCards.k2graph" Condition="'$(IncludeSamples)'!='false' and Exists('artifacts/LoadAllStaticCards.k2graph')" Link="LoadAllStaticCards.k2graph" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NuGetAudit>false</NuGetAudit>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Dependencies/**</DefaultItemExcludes>
+    <PsychRoot Condition="'$(PsychRoot)'=='' and Exists('$(MSBuildProjectDirectory)/Dependencies/Psychokinesis.Engine/Engine.fs')">$(MSBuildProjectDirectory)/Dependencies</PsychRoot>
+    <PsychRoot Condition="'$(PsychRoot)'=='' and Exists('$(MSBuildProjectDirectory)/../artifacts/deps/Psychokinesis/src/Psychokinesis.Engine/Engine.fs')">$(MSBuildProjectDirectory)/../artifacts/deps/Psychokinesis/src</PsychRoot>
+    <PsychRoot Condition="'$(PsychRoot)'==''">$(MSBuildProjectDirectory)/../../Psychokinesis/src</PsychRoot>
+    <HostSrc>$(PsychRoot)/Psychokinesis.Host</HostSrc>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(PsychRoot)/Psychokinesis.Engine/Psychokinesis.Engine.fsproj" />
+    <Compile Include="$(HostSrc)/*.cs" Exclude="$(HostSrc)/Program.cs;$(HostSrc)/Session.cs;$(HostSrc)/FasterMetadataStore.cs;$(HostSrc)/Tools.cs;$(HostSrc)/GhidraWorker.cs;$(HostSrc)/Explore.cs" Link="Analysis/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

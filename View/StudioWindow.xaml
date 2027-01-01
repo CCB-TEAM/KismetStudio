@@ -1,0 +1,289 @@
+<Window x:Class="KismetStudio.StudioWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:n="clr-namespace:Nodify;assembly=Nodify" xmlns:l="clr-namespace:KismetStudio" Title="Kismet Studio" Width="1440" Height="900" MinWidth="1010" MinHeight="590" WindowStartupLocation="CenterScreen" WindowStyle="None" Background="#202020" Foreground="#ECECEC" FontFamily="/KismetStudio;component/Fonts/#Inter, /KismetStudio;component/Fonts/#MiSans, MiSans, PingFang SC, Microsoft YaHei UI" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" FontSize="13" AllowDrop="True" PreviewDrop="OnDrop" PreviewDragOver="DragFiles" PreviewKeyDown="Keys">
+ <WindowChrome.WindowChrome><WindowChrome CaptionHeight="40" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="Foreground" Value="#ECECEC"/><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="8,0"/><Setter Property="MinHeight" Value="32"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="B" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#595959"/><Setter Property="Foreground" Value="#FFFFFF"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Background" Value="#404040"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.42"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ToolTip">
+   <Setter Property="Background" Value="#202020"/><Setter Property="BorderBrush" Value="#707070"/><Setter Property="Foreground" Value="#ECECEC"/><Setter Property="Padding" Value="8"/><Setter Property="MaxWidth" Value="570"/>
+  </Style>
+  <ControlTemplate x:Key="ScrollRail" TargetType="ScrollBar">
+    <Grid Background="Transparent"><Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+     <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+     <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border x:Name="Handle" Margin="0,0" Background="#707070" CornerRadius="3"/><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Handle" Property="Background" Value="#A3A3A3"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+     <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+    </Track></Grid>
+  </ControlTemplate>
+  <Style TargetType="ScrollBar"><Style.Triggers><Trigger Property="Orientation" Value="Vertical"><Setter Property="Width" Value="10"/><Setter Property="Template" Value="{StaticResource ScrollRail}"/></Trigger></Style.Triggers></Style>
+  <Style TargetType="TextBox"><Setter Property="Background" Value="#191919"/><Setter Property="Foreground" Value="#ECECEC"/><Setter Property="BorderBrush" Value="#343434"/><Setter Property="CaretBrush" Value="#D4D4D4"/><Setter Property="Padding" Value="8,0"/><Setter Property="VerticalContentAlignment" Value="Center"/><Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#D9AC70"/></Trigger></Style.Triggers></Style>
+  <Style TargetType="ListBox"><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#ECECEC"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style>
+  <Style TargetType="ListBoxItem"><Setter Property="Padding" Value="8"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="Item" Padding="{TemplateBinding Padding}" Background="Transparent" CornerRadius="4"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Item" Property="Background" Value="#343434"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#343434"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+  <DrawingBrush x:Key="CanvasGrid" Viewport="0,0,128,128" ViewportUnits="Absolute" TileMode="Tile" ViewboxUnits="Absolute" Viewbox="0,0,128,128">
+   <DrawingBrush.Drawing><DrawingGroup>
+    <GeometryDrawing Brush="#1F1F1F" Geometry="M0,0 H128 V128 H0 Z"/>
+    <GeometryDrawing Geometry="M16,0 V128 M32,0 V128 M48,0 V128 M64,0 V128 M80,0 V128 M96,0 V128 M112,0 V128 M0,16 H128 M0,32 H128 M0,48 H128 M0,64 H128 M0,80 H128 M0,96 H128 M0,112 H128"><GeometryDrawing.Pen><Pen Brush="#272727" Thickness="1"/></GeometryDrawing.Pen></GeometryDrawing>
+    <GeometryDrawing Geometry="M0,128 V0 H128"><GeometryDrawing.Pen><Pen Brush="#333333" Thickness="1"/></GeometryDrawing.Pen></GeometryDrawing>
+   </DrawingGroup></DrawingBrush.Drawing>
+  </DrawingBrush>
+  <DataTemplate x:Key="SourceRow">
+   <DockPanel ToolTip="{Binding File}" Height="32" Margin="8,0,0,0">
+    <Button DockPanel.Dock="Right" Click="RemoveSource" Width="32" ToolTip="从工程移除"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="#B8B8B8" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Button>
+    <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="#B8B8B8" VerticalAlignment="Center" FontSize="12" Margin="8,0"/>
+    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+   </DockPanel>
+  </DataTemplate>
+  <Style TargetType="ListBox" x:Key="Sources" BasedOn="{StaticResource {x:Type ListBox}}">
+    <Setter Property="ItemTemplate" Value="{StaticResource SourceRow}"/><Setter Property="Background" Value="#191919"/>
+    <Setter Property="MinHeight" Value="40"/><Setter Property="MaxHeight" Value="104"/>
+    <Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="0"/></Style></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Border x:Name="Frame" BorderBrush="#404040" BorderThickness="1">
+  <Grid>
+   <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="56"/><RowDefinition/><RowDefinition Height="32"/></Grid.RowDefinitions>
+   <DockPanel Background="#191919">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,16,0"><Path Stroke="#D9AC70" StrokeThickness="1.5" Data="M1,1 V19 M1,11 L14,1 M6,7 L16,19 M16,5 H21 V10 H16 Z" VerticalAlignment="Center"/><TextBlock FontWeight="SemiBold" Margin="8,0,0,0" FontSize="15" Text="Kismet Studio"/></StackPanel>
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,8,8,0">
+<Button Width="48" Height="40" Click="Minimize" ToolTip="最小化" AutomationProperties.Name="最小化"><Path Data="M2,8H14" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button>
+<Button Width="48" Height="40" Click="Maximize" ToolTip="最大化或还原" AutomationProperties.Name="最大化或还原"><Path Data="M2,2H14V14H2Z" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button>
+<Button Width="48" Height="40" Click="Exit" ToolTip="关闭" AutomationProperties.Name="关闭"><Path Data="M2,2L14,14 M2,14L14,2" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button>
+    </StackPanel>
+    <TextBlock x:Name="Crumb" FontSize="12" VerticalAlignment="Center" Foreground="#B8B8B8" TextTrimming="CharacterEllipsis"/>
+   </DockPanel>
+   <Border Grid.Row="1" Background="#242424" BorderBrush="#343434" BorderThickness="0,1,0,1" Padding="16,8">
+    <DockPanel LastChildFill="False">
+     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+      <Button Click="OpenFile" ToolTip="工程设置   Ctrl+O"><StackPanel Orientation="Horizontal"><Path Data="M1,14V2H7L9,5H17V14Z M1,6H17" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Center"/><TextBlock Text="工程"/></StackPanel></Button>
+      <Button x:Name="ExportTab" Content="导出图" Click="SaveFile" ToolTip="保存 .k2graph"/><Button Click="SaveProject" ToolTip="保存工程   Ctrl+S" AutomationProperties.Name="保存工程" Width="40"><Path Data="M2,2H12L16,6V16H2Z M6,2V7H12V2 M6,16V11H12V16" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button>
+      <Button x:Name="ImageButton" Click="Picture" ToolTip="导出图片" AutomationProperties.Name="导出图片" Width="40"><Path Data="M2,2H16V16H2Z M2,13L7,8L11,12L13,10L16,13 M12,5A1,1 0 1 0 12,7A1,1 0 1 0 12,5" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button>
+      <Rectangle Width="1" Height="16" Fill="#404040" Margin="8,0"/>
+      <Button x:Name="BestButton" Content="还原图" Click="ShowBest"/><Button x:Name="RawButton" Content="展开图" Click="ShowRaw"/>
+      <StackPanel x:Name="CodeTools" Orientation="Horizontal" Visibility="Collapsed">
+       <Button x:Name="StaticGraphButton" Content="控制流" Click="ShowStaticFlow" ToolTip="查看静态 CFG"/>
+       <Button x:Name="VmGraphButton" Content="VM 控制流" Click="ShowVmFlow" ToolTip="查看模拟路径与上下文"/>
+       <Button x:Name="VmInspectButton" Content="VM 上下文" Click="InspectVm"/>
+      </StackPanel>
+      <Button x:Name="ReturnMap" Visibility="Collapsed" Click="ReturnToMap" ToolTip="返回统一事件图"><StackPanel Orientation="Horizontal"><Path Data="M7,3L1,9L7,15 M1,9H16" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Center"/><TextBlock Text="事件图"/></StackPanel></Button>
+      <Rectangle Width="1" Height="16" Fill="#404040" Margin="8,0"/>
+      <StackPanel Orientation="Horizontal" x:Name="CanvasTools"><Button Content="入口" Click="HomeView" ToolTip="Home"/><Button Content="全图" Click="Fit" ToolTip="F"/><Button Content="排版" Click="Reflow"/></StackPanel>
+     </StackPanel>
+     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+      <Border Background="#202020" CornerRadius="8" Width="168" Height="32" Margin="0,0,8,0"><DockPanel>
+       <Path Stroke="#B8B8B8" StrokeThickness="1.5" Data="M13,7A6,6 0 1 1 1,7 A6,6 0 1 1 13,7 M11,11L16,16" Margin="8,0,0,0" VerticalAlignment="Center"/>
+       <Button DockPanel.Dock="Right" Width="32" Click="FindNext" ToolTip="下一个匹配项"><Path Data="M14,2V9H2M6,5L2,9L6,13" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button>
+       <Grid><TextBox BorderThickness="0" x:Name="Query" TextChanged="SearchChanged" ToolTip="名称、引脚或脚本偏移"/><TextBlock x:Name="SearchPrompt" Text="定位节点   Ctrl+F" Margin="8,0,0,0" Foreground="#B8B8B8" IsHitTestVisible="False" VerticalAlignment="Center"/></Grid>
+      </DockPanel></Border>
+      <Button Click="ToggleNav" Width="40" ToolTip="切换导航栏" AutomationProperties.Name="切换导航栏"><Path Data="M1,2H17V16H1Z M7,2V16" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button>
+      <Button Click="TogglePane" Width="40" ToolTip="切换详情栏" AutomationProperties.Name="切换详情栏"><Path Data="M1,2H17V16H1Z M11,2V16" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+   <Grid Grid.Row="2" x:Name="Desk"><Grid.ColumnDefinitions><ColumnDefinition Width="248" x:Name="NavWidth" MaxWidth="350"/><ColumnDefinition Width="Auto"/><ColumnDefinition MinWidth="300"/><ColumnDefinition Width="Auto"/><ColumnDefinition x:Name="PanelCol" Width="320" MaxWidth="420"/></Grid.ColumnDefinitions>
+    <Grid x:Name="Navigator" Background="#202020">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel Margin="16,16,16,8">
+      <DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" Width="32" Click="OpenFile" ToolTip="管理资产与参考源"><Path Data="M2,9 H16 M9,2 V16" Stroke="#D4D4D4" StrokeThickness="1.5"/></Button><TextBlock x:Name="ProjectLabel" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"/></DockPanel>
+      <ListBox x:Name="AssetList" SelectionChanged="ChooseAsset" MaxHeight="120" Margin="-8,0,-8,0" VirtualizingPanel.VirtualizationMode="Recycling">
+       <ListBox.ItemTemplate><DataTemplate><DockPanel ToolTip="{Binding Path}"><Path Stroke="#B8B8B8" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,8,0" Data="M2,2 H12 L17,7 V18 H2 Z M11,2 V8 H17 M6,12 H13"/><TextBlock VerticalAlignment="Center" Text="{Binding Caption}" TextTrimming="CharacterEllipsis"/></DockPanel></DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <Border Height="1" Background="#343434" Margin="0,16"/>
+      <UniformGrid Columns="2" x:Name="NavModes" Visibility="Collapsed" Margin="0,0,0,16">
+       <Button x:Name="BlueprintIndexButton" Content="蓝图" Click="BlueprintIndexClick"/>
+       <Button x:Name="NativeIndexButton" Content="C++ 函数" Click="NativeIndexClick"/>
+      </UniformGrid>
+      <DockPanel x:Name="BlueprintHeading"><TextBlock DockPanel.Dock="Right" x:Name="NavCount" Foreground="#B8B8B8" VerticalAlignment="Center"/><TextBlock Text="事件与函数" FontWeight="SemiBold" FontSize="15"/></DockPanel>
+      <DockPanel x:Name="NativeHeading" Visibility="Collapsed"><TextBlock x:Name="NativeCount" Foreground="#B8B8B8" DockPanel.Dock="Right" VerticalAlignment="Center"/><TextBlock Text="原生函数" FontSize="15" FontWeight="SemiBold"/></DockPanel>
+      <Grid x:Name="NativeSearch" Visibility="Collapsed" Margin="0,16,0,0"><TextBox x:Name="NativeQuery" Height="32" TextChanged="FilterSymbols" KeyDown="SymbolKeys"/><TextBlock x:Name="SymbolHint" IsHitTestVisible="False" VerticalAlignment="Center" Foreground="#A3A3A3" Margin="8,0,0,0" Text="搜索类名、函数或地址"/></Grid>
+      <Grid x:Name="BlueprintSearch" Margin="0,16,0,0"><TextBox Height="32" x:Name="FnQuery" TextChanged="NarrowFunctions" KeyDown="FnKeys"/><TextBlock IsHitTestVisible="False" Text="搜索事件与函数" x:Name="FnHint" Foreground="#A3A3A3" VerticalAlignment="Center" Margin="8,0,0,0"/></Grid>
+     </StackPanel>
+     <ListBox Grid.Row="1" x:Name="FnList" Margin="8,0,8,8" VirtualizingPanel.VirtualizationMode="Recycling" SelectionChanged="ChooseFunction">
+      <ListBox.ItemTemplate><DataTemplate>
+       <Grid Margin="0,0" ToolTip="{Binding Hint}"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Path Data="{Binding Symbol}" Width="20" Height="20" Stroke="{Binding Ink}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="{Binding Display}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="2" Text="{Binding Count}" Foreground="#B8B8B8" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+       </Grid>
+      </DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <ListBox Grid.Row="1" x:Name="SymbolList" Visibility="Collapsed" Margin="8,0,8,8" VirtualizingPanel.VirtualizationMode="Recycling" SelectionChanged="ChooseSymbol">
+      <ListBox.ItemTemplate><DataTemplate>
+       <StackPanel ToolTip="{Binding Path}"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+        <DockPanel Margin="0,4,0,0" TextElement.FontSize="11" TextElement.Foreground="#ABABAB"><TextBlock DockPanel.Dock="Right" Text="{Binding Offset}" Margin="8,0,0,0"/><TextBlock Text="{Binding Owner}" TextTrimming="CharacterEllipsis"/></DockPanel>
+       </StackPanel>
+      </DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <Border Grid.Row="2" x:Name="NativeFooter" Padding="16" Visibility="Collapsed"><StackPanel><TextBlock x:Name="ProgramName" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="ProgramStatus" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="72" Margin="0,8,0,0" Foreground="#B8B8B8" FontSize="12"/></StackPanel></Border>
+     <Border x:Name="BlueprintFooter" Grid.Row="2" Padding="16,16" Background="#202020"><StackPanel><TextBlock x:Name="NavAsset" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="NavEngine" Margin="0,8,0,0" Foreground="#B8B8B8" FontSize="12" TextTrimming="CharacterEllipsis"/></StackPanel></Border>
+    </Grid>
+    <GridSplitter Grid.Column="1" x:Name="NavSplitter" Width="4" Background="#191919" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"/>
+    <DockPanel Grid.Column="2" ClipToBounds="True">
+     <Border Background="#191919" BorderBrush="#343434" BorderThickness="0,0,0,1" Height="48" DockPanel.Dock="Top">
+      <ScrollViewer x:Name="TabScroll" PreviewMouseWheel="TabWheel" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+       <ItemsControl x:Name="TabStrip"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate>
+         <Border Loaded="HeaderLoaded" BorderThickness="0,0,0,2" Margin="0,0,1,0" PreviewMouseDown="TabMouse" ToolTip="{Binding Hint}">
+          <DockPanel><Button DockPanel.Dock="Right" Width="32" Click="CloseClick" ToolTip="关闭标签   Ctrl+W"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="#B8B8B8" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Button>
+           <Button Click="PickTab" HorizontalContentAlignment="Left" Padding="16,0,8,0" MinWidth="112" MaxWidth="248"><StackPanel>
+            <TextBlock Text="{Binding Asset}" Foreground="#ABABAB" FontSize="11" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding Caption}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+           </StackPanel></Button>
+          </DockPanel>
+         </Border>
+        </DataTemplate></ItemsControl.ItemTemplate>
+       </ItemsControl>
+      </ScrollViewer>
+     </Border>
+    <Grid>
+    <Grid x:Name="CanvasHost">
+     <n:NodifyEditor x:Name="Editor" MinViewportZoom="0.003" MaxViewportZoom="2.5" GridCellSize="8" SelectionChanged="Selection" Background="{StaticResource CanvasGrid}">
+      <n:NodifyEditor.ItemContainerStyle><Style TargetType="n:ItemContainer">
+       <Setter Property="Location" Value="{Binding Location,Mode=TwoWay}"/>
+       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="n:ItemContainer"><Grid><Border x:Name="Ring" Margin="-2" BorderThickness="2" CornerRadius="16" BorderBrush="Transparent"/><ContentPresenter/></Grid><ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="#B8B8B8"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="#D9AC70"/></Trigger>
+       </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+      </Style></n:NodifyEditor.ItemContainerStyle>
+      <n:NodifyEditor.ItemTemplate><DataTemplate><l:NodeFace PreviewMouseLeftButtonDown="OpenEvent" Width="{Binding Width}" Height="{Binding Height}"/></DataTemplate></n:NodifyEditor.ItemTemplate>
+      <n:NodifyEditor.ConnectionTemplate><DataTemplate><Path Stroke="{Binding Stroke}" StrokeThickness="{Binding Thickness}" StrokeDashArray="{Binding Dash}" Data="{Binding Curve}" Stretch="None" IsHitTestVisible="False"/></DataTemplate></n:NodifyEditor.ConnectionTemplate>
+     </n:NodifyEditor>
+     <Border Background="#EB202020" CornerRadius="6" Padding="0" Margin="16" HorizontalAlignment="Left" VerticalAlignment="Bottom"><StackPanel Orientation="Horizontal"><Button Click="ZoomOut" Width="32" ToolTip="缩小"><Path Data="M2,8H14" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button><Button Click="ResetZoom" MinWidth="64" ToolTip="100%"><TextBlock Text="{Binding ElementName=Editor,Path=ViewportZoom,StringFormat={}{0:P0}}"/></Button><Button Click="ZoomIn" Width="32" ToolTip="放大"><Path Data="M2,8H14 M8,2V14" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0" VerticalAlignment="Center" HorizontalAlignment="Center"/></Button></StackPanel></Border>
+     <TextBlock x:Name="GraphName" Visibility="Collapsed"/>
+     <Border x:Name="NoGraph" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#EC202020" CornerRadius="16" Padding="24,16"><TextBlock x:Name="NoGraphText" MaxWidth="250" TextWrapping="Wrap" Foreground="#D4D4D4"/></Border>
+    </Grid>
+    <Grid x:Name="CodeHost" Visibility="Collapsed" Background="#191919">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Border Background="#242424" Padding="16,8" BorderBrush="#343434" BorderThickness="0,0,0,1">
+      <StackPanel>
+       <DockPanel><Button DockPanel.Dock="Right" Content="复制代码" Click="CopyCode"/><Button x:Name="BackCallButton" DockPanel.Dock="Left" Width="32" Click="BackCall" ToolTip="返回调用点   Alt+Left"><Path Data="M7,2 L1,8 7,14 M2,8 H16" Stroke="#B8B8B8" StrokeThickness="1.5"/></Button><TextBlock x:Name="NativeTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/></DockPanel>
+       <TextBlock x:Name="NativeSignature" MaxHeight="64" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" Foreground="#BEBEBE" FontSize="12" Margin="0,0,0,8"/>
+       <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"><StackPanel Orientation="Horizontal" x:Name="TargetButtons"/></ScrollViewer>
+       <WrapPanel Margin="0,8,0,0">
+        <Button x:Name="RecoveredButton" Content="还原" Click="UseRecovered" ToolTip="结构化伪代码与类型推断"/>
+        <Button x:Name="BasicButton" Content="基础" Click="UseBasic" ToolTip="对照寄存器级伪代码"/>
+        <Rectangle Width="1" Height="16" Fill="#484848" Margin="8,0"/>
+        <Button x:Name="VmPathButton" Content="路径伪代码" Click="ShowPathCode" ToolTip="根据 VM 实际观测的条件简化分支"/>
+        <StackPanel x:Name="FlowTools" Visibility="Collapsed" Orientation="Horizontal">
+         <Button x:Name="FlowTextButton" Content="块内伪代码" Click="ToggleFlowText" ToolTip="有还原结果时显示对应的伪代码行"/><Button Content="入口" Click="FlowHome"/><Button Content="全图" Click="FlowFit"/>
+         <Button Content="−" Width="32" Click="FlowMinus"/><Button Content="+" Width="32" Click="FlowPlus"/>
+        </StackPanel>
+       </WrapPanel>
+       <DockPanel x:Name="VmSummary" Margin="0,8,0,0" Visibility="Collapsed">
+        <TextBlock DockPanel.Dock="Right" x:Name="VmPending" Text="输入改动尚未模拟" Foreground="#D9AC70" FontSize="12" Margin="16,0,0,0" Visibility="Collapsed"/>
+        <TextBlock x:Name="VmApplied" TextTrimming="CharacterEllipsis" Foreground="#BEBEBE" FontSize="12"/>
+       </DockPanel>
+       <TextBlock x:Name="NativeWarning" MaxHeight="56" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" Foreground="#D9AC70" Margin="0,8,0,0" FontSize="12"/>
+      </StackPanel>
+     </Border>
+     <ListBox x:Name="CodeList" Grid.Row="1" SelectionChanged="CodeSelected" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.VirtualizationMode="Recycling" Padding="8,8" PreviewKeyDown="LineKeys">
+      <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="8,0"/></Style></ListBox.ItemContainerStyle>
+      <ListBox.ItemTemplate><DataTemplate><DockPanel Height="24" TextElement.FontFamily="Cascadia Mono, Consolas" TextElement.FontSize="13">
+       <TextBlock Text="{Binding Address}" Foreground="#949494" VerticalAlignment="Center" Width="104"/>
+       <Border Width="1" Background="#3B3B3B" Margin="0,0,16,0"/>
+       <TextBlock Loaded="LoadCodeLine" DataContextChanged="ColorCode" PreviewMouseLeftButtonDown="CodeClick" Foreground="#E0E0E0" VerticalAlignment="Center"/>
+      </DockPanel></DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <ScrollViewer x:Name="FlowScroll" Grid.Row="1" Visibility="Collapsed" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" PreviewMouseWheel="FlowWheel" PreviewMouseRightButtonDown="FlowGrab" PreviewMouseRightButtonUp="FlowRelease" PreviewMouseMove="FlowPan" Background="#191919">
+      <Canvas x:Name="FlowSurface" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+     </ScrollViewer>
+     <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#343434" Background="#202020" Padding="16,8">
+      <TextBlock x:Name="LineOrigin" FontFamily="Cascadia Mono, Consolas, MiSans" TextWrapping="Wrap" MaxHeight="64" Foreground="#BABABA" ToolTip="选中行关联的汇编或伪代码"/>
+     </Border>
+    </Grid>
+    </Grid>
+    </DockPanel>
+    <GridSplitter Grid.Column="3" x:Name="Splitter" Width="4" HorizontalAlignment="Stretch" Background="#191919" ResizeBehavior="PreviousAndNext"/>
+    <Grid Grid.Column="4" Background="#202020" x:Name="Pane">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel x:Name="VmControls" Visibility="Collapsed" Margin="16,8,16,0">
+      <DockPanel><Button Content="函数详情" DockPanel.Dock="Right" Click="CloseVm"/><TextBlock Text="VM 上下文" VerticalAlignment="Center" FontWeight="SemiBold"/></DockPanel>
+      <DockPanel Margin="0,8,0,0"><Button DockPanel.Dock="Right" Content="模拟" Background="#393939" Click="RunVm" Margin="8,0,0,0"/><TextBox x:Name="VmArgs" ToolTip="RCX, RDX, R8, R9，空格或逗号分隔，支持十进制、0x 和 ?" TextChanged="EditVmArgs" KeyDown="VmArgsKey" Height="32"/></DockPanel>
+      <TextBlock Foreground="#AAAAAA" Text="RCX   RDX   R8   R9    ·    留空为未知" FontSize="11" Margin="0,8,0,0"/>
+      <DockPanel Margin="0,8,0,0"><Button Content="上步" Click="VmPrevious"/><Button DockPanel.Dock="Right" Content="下步" Click="VmNext"/><Slider x:Name="VmSlider" IsSnapToTickEnabled="True" TickFrequency="1" Minimum="0" Maximum="0" Margin="8,0" VerticalAlignment="Center" ValueChanged="SeekVm"/></DockPanel>
+      <UniformGrid Columns="4" Margin="0,8,0,0"><Button Content="寄存器" x:Name="RegMode" Click="VmRegisters"/><Button Content="栈" x:Name="StackMode" Click="VmStack"/><Button Content="访存" x:Name="MemoryMode" Click="VmMemory"/><Button Content="IR" x:Name="IrMode" Click="VmIr"/></UniformGrid>
+     </StackPanel>
+     <UniformGrid x:Name="InspectorModes" Columns="3" Margin="8,8,8,8"><Button Content="类默认值" x:Name="CdoButton" Click="Cdo" ToolTip="Class Default Object"/><Button Content="节点" x:Name="NodeButton" Click="Details"/><Button Content="资产" x:Name="FnButton" Click="Functions"/></UniformGrid>
+     <StackPanel Grid.Row="1" Margin="16,8,16,8"><TextBlock x:Name="PanelTitle" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="PanelSub" MaxHeight="53" TextTrimming="CharacterEllipsis" Margin="0,8,0,8" Foreground="#A3A3A3" FontSize="12" TextWrapping="Wrap"/><Grid><TextBox Height="32" x:Name="Filter" TextChanged="FilterChanged"/><TextBlock x:Name="FilterHint" IsHitTestVisible="False" Text="筛选名称或内容" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#A3A3A3"/></Grid></StackPanel>
+     <ListBox Grid.Row="2" x:Name="Rows" Margin="8,0,8,8" SelectionChanged="RowChanged" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"><ListBox.ItemTemplate><DataTemplate>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions><Ellipse Fill="{Binding Color}" Width="8" Height="8" VerticalAlignment="Top" Margin="0,8,8,0"/><StackPanel Grid.Column="1"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/><TextBlock Text="{Binding Subtitle}" Foreground="#B8B8B8" TextTrimming="CharacterEllipsis" FontSize="12" Margin="0,0,0,0"/></StackPanel></Grid>
+     </DataTemplate></ListBox.ItemTemplate></ListBox>
+     <DockPanel Grid.Row="3"><DockPanel DockPanel.Dock="Top" Margin="16,0,8,0"><Button DockPanel.Dock="Right" Click="CopyDetail" Content="复制" Foreground="#D4D4D4"/><TextBlock Text="详细内容" Foreground="#B8B8B8" VerticalAlignment="Center"/></DockPanel><TextBox x:Name="Inspector" IsReadOnly="True" Height="160" Padding="8,8" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" BorderThickness="0,1,0,0" FontSize="12"/></DockPanel>
+    </Grid>
+   </Grid>
+   <DockPanel Grid.Row="3" Margin="16,0"><TextBlock x:Name="Count" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#B8B8B8" FontSize="12"/><TextBlock x:Name="Status" VerticalAlignment="Center" Foreground="#D4D4D4" FontSize="12" TextTrimming="CharacterEllipsis"/></DockPanel>
+   <Grid x:Name="ImportPage" Grid.Row="1" Grid.RowSpan="3" Background="#202020">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="32" VerticalContentAlignment="Center">
+     <StackPanel MaxWidth="992" VerticalAlignment="Center">
+      <DockPanel Margin="0,0,0,24">
+       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Content="新建工程" Click="NewProject"/><Button Content="打开工程" Click="BrowseProject"/>
+        <Button Content="保存" Click="SaveProject"/><Button Content="另存为" Click="SaveProjectAs"/>
+        <Button x:Name="BackButton" Content="返回画布   Esc" Click="Back" Visibility="Collapsed"/>
+       </StackPanel>
+       <TextBlock x:Name="ProjectTitle" TextTrimming="CharacterEllipsis" FontSize="24" FontWeight="SemiBold"/>
+      </DockPanel>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <Border Background="#242424" Padding="24" CornerRadius="16">
+        <StackPanel>
+         <DockPanel Margin="0,0,0,8"><Button Content="添加资产" DockPanel.Dock="Right" Click="BrowseAsset" Background="#343434"/>
+          <TextBlock x:Name="WorkingCount" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+         <ListBox x:Name="WorkingList" Style="{StaticResource Sources}"/>
+         <TextBlock Text="主映射 · 蓝图 jmap" Margin="0,16,0,8"/>
+         <DockPanel>
+          <Button DockPanel.Dock="Right" Click="BrowseMap" Content="浏览" Background="#343434"/>
+          <Button DockPanel.Dock="Right" Width="32" Click="ClearMap" ToolTip="清除映射"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="#B8B8B8" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Button>
+          <TextBox x:Name="MapPath" Height="32" AllowDrop="False" ToolTip="选择同一构建的 jmap"/>
+         </DockPanel>
+         <TextBlock Text="参考 jmap · 原生" Margin="0,16,0,8"/>
+         <DockPanel>
+          <Button DockPanel.Dock="Right" Click="PickNativeMap" Content="浏览" Background="#343434"/>
+          <Button DockPanel.Dock="Right" Click="FollowMapping" Content="跟随主映射" ToolTip="清除独立选择，自动使用主 jmap"/>
+          <Grid><TextBox x:Name="NativeMapPath" Height="32" AllowDrop="False" ToolTip="为参考程序单独指定 jmap"/>
+           <TextBlock Text="跟随主映射" VerticalAlignment="Center" Margin="8,0" Foreground="#A3A3A3" IsHitTestVisible="False"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text,ElementName=NativeMapPath}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+          </Grid>
+         </DockPanel>
+         <TextBlock Text="参考 EXE · Win64" Margin="0,16,0,8"/>
+         <DockPanel>
+          <Button DockPanel.Dock="Right" Click="PickExe" Content="浏览" Background="#343434"/>
+          <Button DockPanel.Dock="Right" Width="32" Click="ClearExe" ToolTip="清除程序"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="#B8B8B8" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Button>
+          <TextBox x:Name="ExePath" Height="32" AllowDrop="False" ToolTip="只读分析 Win64 可执行文件"/>
+         </DockPanel>
+         <DockPanel Margin="0,24,0,8">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Click="BrowseFolder" Content="添加文件夹"/><Button Click="BrowsePak" Content="添加 Pak" Background="#343434" Margin="8,0,0,0"/></StackPanel>
+          <TextBlock x:Name="ReferenceCount" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+         </DockPanel>
+         <ListBox x:Name="ReferenceList" Style="{StaticResource Sources}"/>
+         <StackPanel x:Name="KeyArea" Margin="0,16,0,0">
+          <TextBlock Text="Pak 密钥    仅本次会话使用" Foreground="#B8B8B8" Margin="0,0,0,8"/>
+          <PasswordBox x:Name="PakPassword" Height="32" Background="#191919" Foreground="#ECECEC" CaretBrush="#D4D4D4" BorderBrush="#343434" Padding="8,0" VerticalContentAlignment="Center" AllowDrop="False"/>
+         </StackPanel>
+         <DockPanel Margin="0,24,0,0"><Button x:Name="RunImport" DockPanel.Dock="Right" Background="#373737" Foreground="#D9AC70" FontWeight="SemiBold" Padding="16,0" Content="进入工程" Click="ImportNow"/>
+          <StackPanel Orientation="Horizontal" x:Name="VersionArea"><TextBlock Text="引擎版本" VerticalAlignment="Center" Margin="0,0,8,0"/><Button x:Name="Engine" Click="VersionMenu" Background="#343434" MinWidth="88" ToolTip="读取映射版本，缺失时使用 UE 5.6"><StackPanel Orientation="Horizontal"><TextBlock x:Name="VersionText" Text="自动"/><Path Data="M2,4L7,9L12,4" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Center"/></StackPanel></Button></StackPanel>
+         </DockPanel>
+         <TextBlock x:Name="ImportError" TextWrapping="Wrap" Foreground="#D9AC70" Margin="0,16,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+       </Border>
+       <Border Grid.Column="2" Background="#242424" CornerRadius="16" Padding="24">
+        <DockPanel>
+         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16"><Button x:Name="ClearHistory" Content="清空记录" DockPanel.Dock="Right" Padding="8,0" Click="Forget" Foreground="#B8B8B8"/><TextBlock Text="最近打开" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+         <StackPanel DockPanel.Dock="Bottom" x:Name="SamplePanel"><Border Background="#343434" Height="1" Margin="0,16,0,16"/><TextBlock Text="内置示例" FontSize="12" Foreground="#B8B8B8" Margin="0,0,0,8"/>
+          <Button Click="OpenEventSample" x:Name="EventSampleButton" Padding="8" HorizontalContentAlignment="Stretch"><StackPanel Orientation="Horizontal"><Path Data="M2,2H9V9H2Z M13,13H20V20H13Z M9,6H17V13 M6,9V17H13" Stroke="#CFCFCF" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,16,0" VerticalAlignment="Center"/><StackPanel><TextBlock Text="统一事件图" FontWeight="SemiBold"/><TextBlock Text="BP_Logic   /   单事件追踪" FontSize="12" Foreground="#B8B8B8" Margin="0,8,0,0"/></StackPanel></StackPanel></Button>
+          <Button Click="OpenExample" Padding="8" HorizontalContentAlignment="Stretch"><StackPanel Orientation="Horizontal"><Path Data="M2,2H9V9H2Z M13,13H20V20H13Z M9,6H17V13 M6,9V17H13" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,16,0" VerticalAlignment="Center" HorizontalAlignment="Center"/><StackPanel><TextBlock Text="LoadAllStaticCards" FontWeight="SemiBold"/><TextBlock Text="BP_Logic   /   函数图" FontSize="12" Foreground="#B8B8B8" Margin="0,8,0,0"/></StackPanel></StackPanel></Button>
+         </StackPanel>
+         <StackPanel x:Name="RecentItems"/>
+        </DockPanel>
+       </Border>
+      </Grid>
+      <TextBlock Margin="0,16,0,0" Foreground="#A3A3A3" FontSize="12" Text="可拖入蓝图工程、资产、参考文件夹或 Pak。将 EXE 和 jmap 一起拖入可设置原生参考。"/>
+     </StackPanel>
+    </ScrollViewer>
+   </Grid>
+   <Grid Grid.Row="1" Grid.RowSpan="3" x:Name="BusyLayer" Background="#AD191919" Visibility="Collapsed">
+    <Border Width="352" CornerRadius="16" Padding="24,24" Background="#242424" VerticalAlignment="Center" HorizontalAlignment="Center"><StackPanel><TextBlock x:Name="LoadingText" FontSize="14" TextWrapping="Wrap" FontWeight="SemiBold"/><ProgressBar IsIndeterminate="True" Height="4" Foreground="#D9AC70" Background="#202020" BorderThickness="0" Margin="0,16,0,0"/></StackPanel></Border>
+   </Grid>
+  </Grid>
+ </Border>
+</Window>
